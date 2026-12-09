@@ -1,4 +1,4 @@
-FROM ucsb/rstudio-base:latest
+FROM registry.cloud.college.ucsb.edu/ucsb/rstudio-base:latest
 
 LABEL maintainer="LSIT Systems <lsitops@ucsb.edu>"
 
@@ -9,11 +9,13 @@ RUN apt update -qq && \
     apt install libglu1-mesa-dev freeglut3-dev mesa-common-dev -y && \
     apt-get clean
 
-#Just install painful things with mamba. 
-RUN mamba install -y r-ncdf4 r-anytime r-berryFunctions r-babynames r-broom r-devtools r-fixest r-flextable r-ggplot2 r-ggrepel r-ggthemes r-gt r-gt r-haven r-here r-httr r-janitor r-kableextra r-knitr r-lmtest r-lubridate r-maps r-modelsummary r-nycflights13 r-pacman r-pillar r-png r-polite r-proftools r-quantmod r-readxl r-rvest r-sandwich r-scales r-stargazer r-tidyverse r-titanic r-usethis r::r-usmap r-viridis && \
-    mamba clean --all
+RUN mamba install -y -c conda-forge expat libgdal r-sf udunits2 && \
+    mamba clean -afy && \
+    /usr/local/bin/fix-permissions "${CONDA_DIR}" || true
 
-RUN R -e "install.packages(c('freshr', 'lucid'), repos = 'https://cloud.r-project.org/', Ncpus = parallel::detectCores())"
+RUN R -e "install.packages(c('ncdf4', 'anytime', 'berryFunctions', 'babynames', 'broom', 'devtools','fixest', 'flextable', 'ggplot2', 'ggrepel', 'ggthemes', 'gt', 'haven','here', 'httr', 'janitor', 'kableExtra', 'knitr', 'lmtest', 'lubridate','maps', 'modelsummary', 'nycflights13', 'pacman', 'pillar', 'png','proftools', 'quantmod', 'readxl', 'rvest', 'sandwich', 'scales','stargazer', 'tidyverse', 'titanic', 'usethis', 'usmap', 'viridis','freshr', 'lucid'), repos = 'https://cloud.r-project.org/', Ncpus = parallel::detectCores())"
+
+RUN Rscript -e 'pak::pak("dmi3kno/polite")'
 
 # Copy in homebrewed packages and install them. 
 COPY ./*.tar.gz ./
